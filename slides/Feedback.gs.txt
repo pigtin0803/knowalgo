@@ -1,0 +1,27 @@
+// 數位迷城 V5｜匿名使用回饋專用擴充檔
+// 在原 Apps Script 新增 Feedback.gs，貼入本檔，
+// 原 handle_(d) 第一行加： if (['feedback','feedbackStatus'].includes(d.action)) return feedbackHandle_(d);
+// 先執行 setupFeedback() 一次，確認新試算表是「限制存取」，再更新既有 Web App 部署的版本。
+const FB_VERSION='V5-feedback-1';
+const FB_HEADER=['收到時間','資料類別','角色','操作容易','說明清楚','情境貼近生活','了解風險','保護行動','再次使用','角色專屬題','最需要改善','建議','想補充的優點','回饋編號'];
+function setupFeedback(){
+ const props=PropertiesService.getScriptProperties();let sid=props.getProperty('FEEDBACK_SHEET_ID'),ss;
+ if(sid){ss=SpreadsheetApp.openById(sid)}else{ss=SpreadsheetApp.create('數位迷城 V5｜匿名使用回饋');props.setProperty('FEEDBACK_SHEET_ID',ss.getId());}
+ let sh=ss.getSheetByName('使用回饋');if(!sh){sh=ss.getSheets()[0];sh.setName('使用回饋')}
+ if(!sh.getLastRow()){sh.appendRow(FB_HEADER);sh.setFrozenRows(1);sh.getRange(1,1,1,FB_HEADER.length).setFontWeight('bold').setBackground('#dbeafe');}
+ console.log('教師端回饋資料表：'+ss.getUrl());return ss.getUrl();
+}
+function feedbackHandle_(d){
+ const sid=PropertiesService.getScriptProperties().getProperty('FEEDBACK_SHEET_ID');
+ if(d.action==='feedbackStatus')return sid?{ok:true,feedbackReady:true}:{ok:false,error:'回饋雲端尚未開通。'};
+ if(!sid)return {ok:false,error:'回饋雲端尚未開通。'};
+ const roles=['學生','家長','教師'];const test=d.test===true;
+ if(d.version!==FB_VERSION||!roles.includes(d.role)||!Array.isArray(d.ratings)||d.ratings.length!==7||!d.ratings.every(x=>Number.isInteger(x)&&x>=0&&x<=5)||!/^[a-f0-9]{32}$/.test(String(d.feedbackId||'')))return {ok:false,error:'請確認所有評分皆已選擇。'};
+ const safe=v=>{let t=String(v||'').trim().slice(0,500);return /^[=+\-@\t\r]/.test(t)?"'"+t:t};
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{const ss=SpreadsheetApp.openById(sid),sh=ss.getSheetByName('使用回饋');if(!sh)throw Error('setupFeedback required');
+ let exists=sh.getLastRow()>1&&sh.getRange(2,14,sh.getLastRow()-1,1).createTextFinder(d.feedbackId).matchEntireCell(true).findNext();
+ if(!exists)sh.appendRow([new Date(),test?'系統測試':'正式回饋',d.role,...d.ratings.map(x=>x===0?'不適用／不確定':x),safe(d.problem),safe(d.improvement),safe(d.strength),d.feedbackId]);
+ SpreadsheetApp.flush();return {ok:true,feedbackStored:true,feedbackId:d.feedbackId,duplicate:!!exists};
+ }finally{lock.releaseLock()}
+}
