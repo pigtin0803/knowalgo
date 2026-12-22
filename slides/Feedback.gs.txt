@@ -1,7 +1,10 @@
 // 數位迷城 V5｜匿名使用回饋專用擴充檔
 // 在原 Apps Script 新增 Feedback.gs，貼入本檔，
 // 原 handle_(d) 第一行加： if (['feedback','feedbackStatus'].includes(d.action)) return feedbackHandle_(d);
-// 先執行 setupFeedback() 一次，確認新試算表是「限制存取」，再更新既有 Web App 部署的版本。
+// 儲存所有檔案後，選擇 setupFeedback 並執行（第一次需要 Google 授權）。
+// 此函式只建立獨立、私有的匿名回饋試算表，不改學生原本的前後測資料。
+// 在「部署 > 管理部署作業 > 編輯」選擇新版本並部署，保留原 /exec 網址。
+// 網頁回饋狀態確認成功後才會允許送出。
 const FB_VERSION='V5-feedback-1';
 const FB_HEADER=['收到時間','資料類別','角色','操作容易','說明清楚','情境貼近生活','了解風險','保護行動','再次使用','角色專屬題','最需要改善','建議','想補充的優點','回饋編號'];
 function setupFeedback(){
@@ -13,7 +16,10 @@ function setupFeedback(){
 }
 function feedbackHandle_(d){
  const sid=PropertiesService.getScriptProperties().getProperty('FEEDBACK_SHEET_ID');
- if(d.action==='feedbackStatus')return sid?{ok:true,feedbackReady:true}:{ok:false,error:'回饋雲端尚未開通。'};
+ if(d.action==='feedbackStatus'){
+  if(!sid)return {ok:false,error:'尚未執行 setupFeedback，請由教師在 Apps Script 啟用匿名回饋試算表。'};
+  try{const sh=SpreadsheetApp.openById(sid).getSheetByName('使用回饋');if(!sh||sh.getLastRow()<1)return {ok:false,error:'回饋工作表尚未建立，請執行 setupFeedback。'};return {ok:true,feedbackReady:true};}catch(err){console.error(String(err));return {ok:false,error:'GAS 無法存取回饋試算表，請教師確認授權並重新部署。'};}
+ }
  if(!sid)return {ok:false,error:'回饋雲端尚未開通。'};
  const roles=['學生','家長','教師'];const test=d.test===true;
  if(d.version!==FB_VERSION||!roles.includes(d.role)||!Array.isArray(d.ratings)||d.ratings.length!==7||!d.ratings.every(x=>Number.isInteger(x)&&x>=0&&x<=5)||!/^[a-f0-9]{32}$/.test(String(d.feedbackId||'')))return {ok:false,error:'請確認所有評分皆已選擇。'};
