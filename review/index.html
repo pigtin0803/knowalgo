@@ -65,7 +65,7 @@ body{background:#f6f8ff}.brandbutton{border:none;background:transparent;color:#f
 .autoState{color:#fff;font-size:12px;font-weight:750;white-space:nowrap}.quizProgress{border-radius:12px;background:#e8f3ff;padding:10px 14px;color:#23476b;font-weight:850;margin:10px 0}.assessChoices label:has(input[name^="h"]){display:flex;flex-direction:column;align-items:center;gap:5px;min-height:75px;padding:10px 4px}.assessChoices label:has(input[name^="h"]) small{display:block;font-size:12px;line-height:1.25}.assessChoices label:has(input[name^="h"]) b{display:block;font-size:19px}.assessChoices label:has(input:checked){outline:2px solid #297ccd;background:#e5f3ff}.yt-app .ytplay i{box-shadow:0 0 0 1px #f6bec6}.yt-progress-base{min-width:12px}.yt-comment-row .fauxUrl{font-size:15px}
 @media(max-width:650px){.autoState{font-size:10px}.yt-media-controls{flex-wrap:wrap;row-gap:3px!important}.yt-media-controls .yt-progress-base{flex-basis:20px}.assessChoices label:has(input[name^="h"]){min-width:0;padding:7px 1px}.assessChoices label:has(input[name^="h"]) small{font-size:10px}.assessPage{padding:12px}}
 .ytRecUnit{position:relative;margin-bottom:7px}.ytRecUnit .yt-rec-item{margin-bottom:0}.ytNotInterested{display:block;margin:0 0 3px auto;border:1px solid #d4d7db;border-radius:12px;font-size:12px;color:#515963;background:#fff;padding:4px 9px;cursor:pointer}.ytNotInterested:hover,.ytNotInterested:focus-visible{background:#fce8ea;outline:1px solid #bf243b}
-</style></head><body>
+.progress-transfer{border:1px solid #b5d8dc;border-radius:16px;background:#f1fbfb;padding:16px 20px;margin:18px 0;color:#1b4048;font-size:16px;line-height:1.5}.progress-transfer strong{font-size:20px}.progress-transfer p{margin:5px 0}.progress-transfer-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.progress-transfer-actions .button{font-size:16px}.progress-transfer small{display:block;font-size:14px}.progress-transfer-status:not(:empty){font-weight:750;color:#17694c}.progress-transfer-status:empty{display:none}@media print{.progress-transfer{display:none!important}}</style></head><body>
 <header class="topbar"><button class="topbrand brandbutton" onclick="goHome()"><span>🛡️</span>數位迷城 <small>V5 雲端</small></button><nav class="topnav"><button id="tbHome" class="tab active" onclick="goHome()">🏠 首頁</button><button id="tbYt" class="tab" onclick="switchPlatform('yt')">▶ 影音世界</button><button id="tbRb" class="tab" onclick="switchPlatform('rb')">▣ 遊戲世界</button><button id="tbEdu" class="tab" onclick="renderEdu()">📚 小學堂</button></nav><div class="topactions"><button class="pill" id="cloudExit" onclick="leaveCloud()" hidden>換玩家</button><select id="studentSelect" hidden><option value="S01">S01</option></select><button class="pill quietToggle" onclick="toggleSounds()" id="soundButton" title="切換音效">🔊</button></div></header>
 <div class="topnote">🎮 這是教學模擬世界，不會連線到真實帳號或進行付款。請使用老師分配的專用代碼。</div>
 <main id="screen" class="screen"></main><div id="modalroot"></div><div id="toast" class="toast" role="status"></div><footer class="statusbar"><span>💡 自己探索，再看結果</span><span id="statusUser">玩家 S01</span><span id="statusTotal">進度：0 個事件</span><span>🔐 試玩前後測僅在此分頁記錄</span></footer>
@@ -138,7 +138,7 @@ const HBM=[['H1','我也可能因為喜歡的內容，一直看下去。'],['H2'
 function openProfile(id=user){stopYT();window.scrollTo(0,0);platform='report';page='report';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));renderReport(id)}
 function userEvents(id=user){return (getU(id).events||[]).filter(e=>e.first)}
 function stats(id){let ev=userEvents(id);let yt=ev.filter(e=>e.platform==='yt'),rb=ev.filter(e=>e.platform==='rb');let summary=a=>({seen:a.length, fooled:a.filter(x=>x.tricked).length, recovery:a.filter(x=>x.recovered).length, good:a.filter(x=>!x.tricked).length});return {yt:summary(yt),rb:summary(rb),all:summary(ev),ev}}
-function reportSuggestions(id){let {yt,rb,ev}=stats(id),str=[],strong=[],notes=[];let sids=new Set(ev.map(e=>e.sid));const hasBad=(cat)=>ev.some(e=>e.cat===cat&&e.tricked),hasGood=(cat)=>ev.some(e=>e.cat===cat&&!e.tricked);if(hasBad('時間管理'))str.push('影音觀看：先選好要看的主題，設定停止點，試著讓影片不要自己接著播。');if(hasBad('推薦與隱私'))str.push('家庭共用帳號：與大人一起檢查觀看紀錄和帳號設定。');if(ev.some(e=>e.platform==='yt'&&e.tricked&&['yt_remix','yt_creator','yt_claim'].includes(e.sid)))str.push('影片辨識：看到怪怪的二創、誇張說法或危險挑戰，先確認來源、不跟著模仿。');if(ev.some(e=>e.platform==='yt'&&e.tricked&&['yt_free','yt_cross','yt_ad'].includes(e.sid)))str.push('影片導流：不要因為留言的免費獎勵或倒數促銷就點外部網址。');if(ev.some(e=>e.platform==='rb'&&e.tricked&&['rb_train','rb_rare','rb_free','rb_trade'].includes(e.sid)))str.push('遊戲交易：不先付幣給陌生玩家，不私下交換，請成人協助確認。');if(hasBad('帳號與釣魚連結'))str.push('帳號安全：密碼和驗證碼不給任何私訊對象；自己開官方 App 查證。');if(hasBad('陌生人與個資')||hasBad('身體與隱私'))str.push('隱私與求助：不答應保密或交出私人資料；發現越界要求，立刻找可信任大人。');if(hasBad('時間與作息'))str.push('遊戲停止：開始前約定「玩完這回合」的具體停止點，必要時設提醒。');if(ev.some(e=>e.recovered))strong.push('有練習在不同後果後採取補救行動。');if(ev.some(e=>!e.tricked))strong.push('部分情境已能先停下來查證或拒絕。');if(ev.some(e=>e.platform==='rb'&&!e.tricked&&/求助|問爸爸|成人|拒絕/.test(e.firstAction)))strong.push('遇到不合理交易或私訊時，曾選擇求助或拒絕。');if(ev.some(e=>e.platform==='yt'&&!e.tricked))strong.push('曾在影音環境中分辨推薦或可疑內容。');if(!strong.length)strong.push('願意參加互動並完成情境探索，是建立安全經驗的起點。');if(!str.length)str.push('下次可以挑戰不同的情境，把「先停、再查、能求助」練得更熟。');if(ev.length<4)notes.push('目前體驗情境較少，這只是初步觀察，不宜推論日常習慣。');if(yt.seen===0)notes.push('尚未體驗影音世界，建議補做影音推薦與連播任務。');if(rb.seen===0)notes.push('尚未體驗遊戲世界，建議補做私訊與交易任務。');return {str,strong,notes}}
+function reportSuggestions(id){let {yt,rb,ev}=stats(id),str=[],strong=[],notes=[];let sids=new Set(ev.map(e=>e.sid));const hasBad=(cat)=>ev.some(e=>(e.category||e.cat)===cat&&e.tricked),hasGood=(cat)=>ev.some(e=>(e.category||e.cat)===cat&&!e.tricked);if(hasBad('時間管理'))str.push('影音觀看：先選好要看的主題，設定停止點，試著讓影片不要自己接著播。');if(hasBad('推薦與隱私'))str.push('家庭共用帳號：與大人一起檢查觀看紀錄和帳號設定。');if(ev.some(e=>e.platform==='yt'&&e.tricked&&['yt_remix','yt_creator','yt_claim'].includes(e.sid)))str.push('影片辨識：看到怪怪的二創、誇張說法或危險挑戰，先確認來源、不跟著模仿。');if(ev.some(e=>e.platform==='yt'&&e.tricked&&['yt_free','yt_cross','yt_ad'].includes(e.sid)))str.push('影片導流：不要因為留言的免費獎勵或倒數促銷就點外部網址。');if(ev.some(e=>e.platform==='rb'&&e.tricked&&['rb_train','rb_rare','rb_free','rb_trade'].includes(e.sid)))str.push('遊戲交易：不先付幣給陌生玩家，不私下交換，請成人協助確認。');if(hasBad('帳號與釣魚連結'))str.push('帳號安全：密碼和驗證碼不給任何私訊對象；自己開官方 App 查證。');if(hasBad('陌生人與個資')||hasBad('身體與隱私'))str.push('隱私與求助：不答應保密或交出私人資料；發現越界要求，立刻找可信任大人。');if(hasBad('時間與作息'))str.push('遊戲停止：開始前約定「玩完這回合」的具體停止點，必要時設提醒。');if(ev.some(e=>e.recovered))strong.push('有練習在不同後果後採取補救行動。');if(ev.some(e=>!e.tricked))strong.push('部分情境已能先停下來查證或拒絕。');if(ev.some(e=>e.platform==='rb'&&!e.tricked&&/求助|問爸爸|成人|拒絕/.test(e.firstAction)))strong.push('遇到不合理交易或私訊時，曾選擇求助或拒絕。');if(ev.some(e=>e.platform==='yt'&&!e.tricked))strong.push('曾在影音環境中分辨推薦或可疑內容。');if(!strong.length)strong.push('願意參加互動並完成情境探索，是建立安全經驗的起點。');if(!str.length)str.push('下次可以挑戰不同的情境，把「先停、再查、能求助」練得更熟。');if(ev.length<4)notes.push('目前體驗情境較少，這只是初步觀察，不宜推論日常習慣。');if(yt.seen===0)notes.push('尚未體驗影音世界，建議補做影音推薦與連播任務。');if(rb.seen===0)notes.push('尚未體驗遊戲世界，建議補做私訊與交易任務。');return {str,strong,notes}}
 function renderReport(id=user){const {yt,rb,all,ev}=stats(id);const rec=reportSuggestions(id);const pct=x=>x.seen?Math.round(x.fooled/x.seen*100)+'%':'—';let q=getU(id).quiz||{};document.querySelector('#screen').innerHTML=`<section class="report"><div class="noprint" style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap"><button class="button gray" onclick="switchPlatform('yt')">← 返回模擬世界</button><div style="display:flex;gap:9px;flex-wrap:wrap">${button('🧠 課前／課後小卡',`openQuiz('${q.pre?'post':'pre'}','${id}')`,'soft')}${button('⬇ 下載 PDF 報告',`downloadReportPdf('${id}')`,'green')}${button('🖨️ 列印家長／教師報告',`printReport('${id}')`,'green')}</div></div><h1>🧑 ${id} 的數位安全學習報告</h1><p class="small">依第一人稱模擬選擇自動整理｜個人化教育回饋，非醫療或心理診斷</p><div class="metrics"><div class="metric"><strong>${yt.seen}</strong><span>影音已體驗情境</span></div><div class="metric"><strong>${yt.fooled}</strong><span>影音首次踩陷阱</span></div><div class="metric"><strong>${rb.seen}</strong><span>遊戲已體驗情境</span></div><div class="metric"><strong>${rb.fooled}</strong><span>遊戲首次踩陷阱</span></div></div><div class="sectionBox"><h2>📊 學習紀錄</h2><div class="scrollTable"><table class="rtable"><tr><th>模擬平台</th><th>遇到的情境</th><th>首次踩到陷阱</th><th>比例</th><th>完成補救</th></tr><tr><td>影音世界</td><td>${yt.seen}</td><td>${yt.fooled}</td><td>${pct(yt)}</td><td>${yt.recovery}</td></tr><tr><td>遊戲世界</td><td>${rb.seen}</td><td>${rb.fooled}</td><td>${pct(rb)}</td><td>${rb.recovery}</td></tr></table></div><div class="note">「踩陷阱」指模擬情境的初次選擇，並非真實受騙，也不代表孩子具有固定的個人特質。情境數不同，不適合只比較次數。</div></div><div class="sectionBox"><h2>🌱 已展現的能力</h2><ul class="reportList">${rec.strong.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h2>🛠️ 下一步建議</h2><ol class="reportList">${rec.str.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${rec.notes.map(x=>`<div class="note">${esc(x)}</div>`).join('')}</div><div class="sectionBox"><h2>🧭 HBM 六構面信念卡</h2>${quizSummary(q)}<p class="small">H4 行動障礙分數較高，代表學生自覺較難停下來；其他題項分數越高，表示該信念較高。單題不能視為有效量表或直接判定行為改變。</p></div><div class="sectionBox"><h2>🔍 具體互動歷程</h2>${ev.length?`<div class="scrollTable"><table class="rtable"><tr><th>情境</th><th>首次反應</th><th>模擬結果</th><th>後續補救</th></tr>${ev.map(e=>`<tr><td>${esc(e.topic)}</td><td>${esc(e.firstAction)}<br><span class="small">${e.tricked?'出現模擬風險':'先避免風險'}</span></td><td>${esc(e.outcome)}</td><td>${esc(e.recovery)} ${e.recovered?'✓':''}</td></tr>`).join('')}</table></div>`:'<p>尚未完成情境，請先自由探索。</p>'}</div><div class="sectionBox"><h2>👪 家長／教師參考</h2><p class="reportSummary">建議先詢問孩子「你當時看見什麼？為什麼這樣選？如果再遇到會怎麼做？」不必責備第一次的錯誤選擇。可用 1–2 個生活情境練習停止、查證及求助。</p><div class="note">試玩前後測僅在此分頁記錄（未寫入正式資料）；探索紀錄與角色只保留在目前裝置的分頁。</div></div></section>`}
 function quizSummary(q){if(!q.pre&&!q.post)return '<p>尚未填寫信念卡。可按上方「課前／課後小卡」。</p>';return `<div class="scrollTable"><table class="rtable"><tr><th>構面</th><th>課前</th><th>課後</th></tr>${HBM.map((x,i)=>`<tr><td>${x[0]}　${esc(x[1])}</td><td>${q.pre?.[i]||'—'}</td><td>${q.post?.[i]||'—'}</td></tr>`).join('')}</table></div>`}
 function openQuiz(stage,id=user){const q=getU(id).quiz||{};modal(`<div class="dlgLabel">${stage==='pre'?'課前':'課後'}小卡 · HBM 六構面</div><h2>你現在怎麼想？</h2><p>每題圈一個數字：1 很不像我、4 很像我。</p><form id="hbmForm" onsubmit="saveQuiz(event,'${stage}','${id}')">${HBM.map((x,i)=>`<div class="hbmrow"><label>${i+1}. ${esc(x[1])}</label>${[1,2,3,4].map(v=>`<label><input type="radio" name="q${i}" value="${v}" required ${q[stage]?.[i]===v?'checked':''}><span class="rate">${v}</span></label>`).join('')}</div>`).join('')}<button class="button full" type="submit">完成小卡</button></form>`)}
@@ -220,7 +220,7 @@ function goHome(){stopYT();hideModal();platform='landing';page='home';navActive(
 function renderLanding(){platform='landing';navActive('Home');const u=getU(),h=hostInfo();const st=stats(user);const pre=cloudState.pre,post=cloudState.post;
 document.querySelector('#screen').innerHTML=`<section class="homeV2"><div class="homeHero"><div><span class="heroKicker">🎮 網路冒險遊戲</span><h1>數位迷城<br><em>網路裡藏著什麼？</em></h1><p>選一個夥伴，一起去看影片、玩遊戲！</p></div><div class="heroMascot">${hostArt(h.id)}</div></div>
 <div class="algoFriend"><svg viewBox="0 0 110 110" role="img" aria-label="推薦小幫手阿推"><rect x="23" y="29" width="64" height="50" rx="18" fill="#177e86"/><path d="M55 29V16" stroke="#0c5960" stroke-width="5" stroke-linecap="round"/><circle cx="55" cy="13" r="7" fill="#ffc85e"/><rect x="30" y="36" width="50" height="29" rx="12" fill="#e4fffa"/><circle cx="43" cy="49" r="5" fill="#0c5960"/><circle cx="67" cy="49" r="5" fill="#0c5960"/><path d="M49 56q6 8 12 0" fill="none" stroke="#0c5960" stroke-width="3" stroke-linecap="round"/><path d="M22 55L10 46M88 55L100 46" stroke="#177e86" stroke-width="8" stroke-linecap="round"/><rect x="36" y="80" width="38" height="16" rx="8" fill="#ffc85e"/></svg><div><strong>嗨，我是幫你找影片的「阿推」！</strong><p>你看什麼、找什麼，網站都可能記下來，再猜猜你想看什麼。這套電腦找影片的規則叫做<strong>演算法</strong>。</p><small>阿推只是故事裡的角色。演算法是電腦程式，不是真人，也不會讀你的心。</small></div></div><h2 class="homeSectionHead">選你喜歡的角色 <small>點一個你喜歡的角色</small></h2><div class="hostgrid">${HOSTS.map(x=>`<button class="hostPick ${h.id===x.id?'selected':''}" onclick="selectHost('${x.id}')"><span class="hostEmoji">${hostArt(x.id)}</span><span class="hostName">${x.name}</span><span class="hostType">${x.tag}</span></button>`).join('')}</div>
-<h2 class="homeSectionHead">跟著任務玩！</h2><div class="homeCards"><button class="homeCard cardYt" onclick="switchPlatform('yt')"><span class="big">▶️</span><div><strong>任務 1｜看影片</strong><span class="sub">看看下一支影片為什麼出現</span></div></button><button class="homeCard cardRb" onclick="switchPlatform('rb')"><span class="big">🎮</span><div><strong>任務 2｜玩遊戲</strong><span class="sub">小心陌生人，守住你的遊戲幣</span></div></button><button class="homeCard cardQuiz" onclick="openAssessment('post')"><span class="big">💡</span><div><strong>任務 3｜課後小測驗</strong><span class="sub">${post?'✅ 已完成':'玩完後，看看自己學會了什麼'}</span></div></button><button class="homeCard cardReport" onclick="openProfile()"><span class="big">📊</span><div><strong>我的學習報告</strong><span class="sub">目前探索 ${st.all.seen} 關｜可列印給家長或老師</span></div></button><button class="homeCard cardEdu" onclick="renderEdu()"><span class="big">📚</span><div><strong>數位迷城小學堂</strong><span class="sub">看圖學習網路小知識</span></div></button></div><div class="homeBottom"><span>🔒 這是練習遊戲，不會真的扣掉遊戲幣或拿走你的密碼。</span><span>玩家 ${user} · ${h.name}</span></div></section>`}
+<h2 class="homeSectionHead">跟著任務玩！</h2><div class="homeCards"><button class="homeCard cardYt" onclick="switchPlatform('yt')"><span class="big">▶️</span><div><strong>任務 1｜看影片</strong><span class="sub">看看下一支影片為什麼出現</span></div></button><button class="homeCard cardRb" onclick="switchPlatform('rb')"><span class="big">🎮</span><div><strong>任務 2｜玩遊戲</strong><span class="sub">小心陌生人，守住你的遊戲幣</span></div></button><button class="homeCard cardQuiz" onclick="openAssessment('post')"><span class="big">💡</span><div><strong>任務 3｜課後小測驗</strong><span class="sub">${post?'✅ 已完成':'第二週結束，完成兩個世界後再做'}</span></div></button><button class="homeCard cardReport" onclick="openProfile()"><span class="big">📊</span><div><strong>我的學習報告</strong><span class="sub">目前探索 ${st.all.seen} 關｜可列印給家長或老師</span></div></button><button class="homeCard cardEdu" onclick="renderEdu()"><span class="big">📚</span><div><strong>數位迷城小學堂</strong><span class="sub">看圖學習網路小知識</span></div></button></div><div class="homeBottom"><span>🔒 這是練習遊戲，不會真的扣掉遊戲幣或拿走你的密碼。</span><span>玩家 ${user} · ${h.name}</span></div></section>`}
 function switchPlatform(p){stopYT();hideModal();window.scrollTo(0,0);platform=p;page='home';navActive(p==='yt'?'Yt':'Rb');render();updateStatus()}
 function changeStudent(id){stopYT();hideModal();user=id;getU();save();if(platform==='teacher'&&teacherUnlocked){renderTeacher()}else goHome();updateStatus()}
 function toggleSounds(){audioOn=!audioOn;document.querySelector('#soundButton').textContent=audioOn?'🔊':'🔇';toast(audioOn?'已開啟音效':'已關閉音效')}
@@ -469,7 +469,7 @@ openAssessment=function(stage){
   if(!chosenPlayer){preEntry();return}
   if(stage==='post'&&!preComplete())stage='pre';
   if(cloudState[stage]){goHome();toast('這份試玩小測驗已完成；可點重新試玩。');return}
-  originalAssessV4(stage);setGate();const pageEl=document.querySelector('.assessPage'),msg=document.createElement('div');msg.className='assessmentCaption playerV4';msg.textContent='👤 玩家 '+user+'｜答案確認送出後，才會完成這一步。';pageEl.querySelector('.assessHero').after(msg);updateQuizProgressV5();
+  originalAssessV4(stage);setGate();const pageEl=document.querySelector('.assessPage'),msg=document.createElement('div');msg.className='assessmentCaption playerV4';msg.textContent='👤 玩家 '+user+'｜'+(stage==='pre'?'第一週課前做一次。':'第二週兩個世界都完成後，做一次。')+'答案送出後才算完成。';pageEl.querySelector('.assessHero').after(msg);updateQuizProgressV5();
   if(stage==='pre'){pageEl.querySelector('.button.gray').textContent='← 換玩家';pageEl.querySelector('.button.gray').onclick=leaveCloud;pageEl.querySelector('.assessmentActions .button.gray').onclick=leaveCloud}
 };
 saveAssessment=async function(e,stage){
@@ -504,6 +504,93 @@ renderReport=function(id=user){
  const beliefBox=boxes.find(box=>box.querySelector('h2')?.textContent.includes('HBM 六構面信念卡'));
  if(beliefBox){const h=beliefBox.querySelector('h2');beliefBox.replaceChildren(h);const p=document.createElement('p');p.textContent='課前：'+(cloudState.pre?'已完成':'尚未完成')+'｜課後：'+(cloudState.post?'已完成':'尚未完成')+'。信念題的正式版逐題答案由教師端查看，本報告不回傳個別分數。';beliefBox.append(p);const note=document.createElement('p');note.className='small';note.textContent='HBM 六構面為初步信念檢核；H4 行動障礙較高代表感受到較多困難，不應直接將六題加總判定風險。';beliefBox.append(note)}
 };
+
+
+const PROGRESS_FORMAT='maze-learning-progress',PROGRESS_VERSION=1,PROGRESS_LIMIT=1024*1024;
+function progressDate(v){if(typeof v!=='string'||v.length>40||!Number.isFinite(Date.parse(v)))throw Error('學習進度的日期格式不正確。');return new Date(v).toISOString()}
+function progressCount(v){return Number.isInteger(v)&&v>=0?Math.min(v,100000):0}
+function progressRecord(e){
+ const s=e&&SCENARIOS[e.sid];
+ if(!s||typeof e.firstAction!=='string'||typeof e.recovery!=='string')throw Error('學習進度包含無法辨識的任務。');
+ const ch=s.choices.find(a=>a[0]===e.firstAction),r=s.rescue.find(a=>a[0]===e.recovery);
+ if(!ch||!r)throw Error('學習進度包含無法辨識的選擇。');
+ return {sid:e.sid,platform:s.p,time:progressDate(e.time),category:s.cat,topic:s.topic,firstAction:ch[0],tricked:!!ch[1],outcome:ch[2],recovery:r[0],recovered:!!r[1],first:false};
+}
+function progressSession(e){
+ if(!e||!Object.hasOwn(YT_LIBRARY,e.theme)||!['why','continue'].includes(e.choice)||!Number.isInteger(e.watched)||e.watched<6)throw Error('學習進度包含無法辨識的影音紀錄。');
+ return {time:progressDate(e.time),theme:e.theme,choice:e.choice,watched:Math.min(e.watched,100000),first:false,lessonViewed:!!e.lessonViewed,stopAction:!!e.stopAction};
+}
+function normalizeProgress(p){
+ if(!p||typeof p!=='object'||!Array.isArray(p.events)||!Array.isArray(p.ytSessions)||!Array.isArray(p.ytHidden)||p.events.length>4000||p.ytSessions.length>1000||p.ytHidden.length>1000)throw Error('這個檔案不是有效的學習進度。');
+ const hidden=p.ytHidden.filter(x=>{if(typeof x!=='string')return false;const [theme,idx,...rest]=x.split(':');return !rest.length&&Object.hasOwn(YT_LIBRARY,theme)&&/^\d+$/.test(idx)&&Number(idx)<YT_LIBRARY[theme].length});
+ const r={events:p.events.map(progressRecord),ytSessions:p.ytSessions.map(progressSession),ytHidden:[...new Set(hidden)],ytLikes:progressCount(p.ytLikes),ytNotInterested:progressCount(p.ytNotInterested)};
+ if(HOSTS.some(h=>h.id===p.host))r.host=p.host;
+ if(typeof p.ytAutoplayOff==='boolean')r.ytAutoplayOff=p.ytAutoplayOff;
+ return r;
+}
+function currentLocalProgress(u){return normalizeProgress({events:u.events||[],ytSessions:u.ytSessions||[],ytHidden:u.ytHidden||[],ytLikes:u.ytLikes,ytNotInterested:u.ytNotInterested,ytAutoplayOff:u.ytAutoplayOff,host:u.host})}
+function mergeLearningProgress(current,incoming){
+ const eventMap=new Map(),sessionMap=new Map();
+ for(const e of [...current.events,...incoming.events])eventMap.set(JSON.stringify([e.sid,e.time,e.firstAction,e.recovery]),{...e});
+ for(const e of [...current.ytSessions,...incoming.ytSessions]){
+   const k=JSON.stringify([e.time,e.theme,e.choice]),old=sessionMap.get(k);
+   sessionMap.set(k,{...e,watched:Math.max(e.watched,old?.watched||0),lessonViewed:e.lessonViewed||!!old?.lessonViewed,stopAction:e.stopAction||!!old?.stopAction});
+ }
+ const events=[...eventMap.values()].sort((a,b)=>a.time.localeCompare(b.time)),seen=new Set();
+ for(const e of events){e.first=!seen.has(e.sid);seen.add(e.sid)}
+ const ytSessions=[...sessionMap.values()].sort((a,b)=>a.time.localeCompare(b.time));ytSessions.forEach((e,i)=>e.first=i===0);
+ if(events.length>4000||ytSessions.length>1000)throw Error('合併後的紀錄太多，請保留原檔並請老師協助。');
+ const prefs={...incoming,...current};
+ return {...prefs,events,ytSessions,ytHidden:[...new Set([...current.ytHidden,...incoming.ytHidden])],ytLikes:Math.max(current.ytLikes,incoming.ytLikes),ytNotInterested:Math.max(current.ytNotInterested,incoming.ytNotInterested)};
+}
+async function progressBinding(code,salt){
+ if(!crypto.subtle)throw Error('請用 HTTPS 正式網頁開啟，再匯出或載入。');
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY+'|'+salt+'|'+code));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function progressPanel(){
+ const p=document.createElement('div');p.className='progress-transfer noprint';
+ p.innerHTML='<div><strong>📁 兩週接著玩｜學習進度</strong><p>第一週下課前，先匯出。第二週用同一代碼登入，再載入。檔案請交給老師私下保存。</p></div><div class="progress-transfer-actions"><button type="button" class="button green" onclick="exportLearningProgress()">⬇ 匯出學習進度</button><button type="button" class="button gray" onclick="chooseLearningProgress()">⬆ 載入學習進度</button></div><small>JSON 檔只包含模擬操作紀錄與設定，不含專用代碼或前後測答案。PDF 只能閱讀，不能載入。</small><p class="progress-transfer-status" role="status" aria-live="polite"></p>';
+ return p;
+}
+function progressMessage(msg){const status=document.querySelector('.progress-transfer-status');if(status)status.textContent=msg;toast(msg)}
+async function exportLearningProgress(){
+ if(!chosenPlayer||!preComplete()){toast('要先用老師給的代碼登入並完成前測。');return}
+ const code=playerCode,actor=user;
+ try{
+   const progress=currentLocalProgress(getU(actor)),salt=nonce(),binding=await progressBinding(code,salt);
+   if(!chosenPlayer||user!==actor||playerCode!==code)throw Error('玩家已變更，請重新匯出。');
+   const payload=JSON.stringify({format:PROGRESS_FORMAT,version:PROGRESS_VERSION,scope:KEY,salt,binding,exportedAt:new Date().toISOString(),progress});
+   const blob=new Blob([payload],{type:'application/json'});if(blob.size>PROGRESS_LIMIT)throw Error('紀錄太大，請先下載 PDF 並請老師協助。');
+   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='數位迷城_學習進度_'+actor+'_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   progressMessage('已產生學習進度檔，請確認下載完成並妥善保存。');
+ }catch(e){progressMessage(e.message||'暫時無法匯出，請再試一次。')}
+}
+function chooseLearningProgress(){
+ if(!chosenPlayer||!preComplete()){toast('請先使用第一週的專用代碼登入。');return}
+ const old=document.getElementById('learningProgressFile');if(old)old.remove();
+ const a=document.createElement('input');a.type='file';a.accept='.json,application/json';a.id='learningProgressFile';a.hidden=true;a.onchange=()=>{const f=a.files?.[0];a.remove();if(f)importLearningProgress(f)};document.body.append(a);a.click();
+}
+async function importLearningProgress(file){
+ const actor=user,code=playerCode;
+ try{
+   if(!chosenPlayer||!preComplete())throw Error('請先使用第一週的專用代碼登入。');
+   if(file.size>PROGRESS_LIMIT)throw Error('檔案太大，請選擇正確的 JSON 學習進度檔。');
+   let data;try{data=JSON.parse(await file.text())}catch(e){throw Error('請選擇匯出的 JSON 學習進度檔，不是 PDF 或照片。')}
+   if(data?.format!==PROGRESS_FORMAT||data.version!==PROGRESS_VERSION||data.scope!==KEY||!/^[a-f0-9]{32}$/.test(data.salt)||!/^[a-f0-9]{64}$/.test(data.binding))throw Error('這個檔案不是本版本的學習進度。');
+   if(await progressBinding(code,data.salt)!==data.binding)throw Error('這是不同玩家的進度檔。請用第一週相同的代碼。');
+   const incoming=normalizeProgress(data.progress);
+   if(!chosenPlayer||user!==actor||playerCode!==code)throw Error('玩家已變更，請重新載入。');
+   const u=getU(actor),merged=mergeLearningProgress(currentLocalProgress(u),incoming);
+   Object.assign(u,merged);ytAutoOn=!u.ytAutoplayOff;save();updateStatus();
+   if(platform==='report')renderReport(actor);else goHome();
+   progressMessage('載入成功！已合併 '+merged.events.length+' 筆任務、'+merged.ytSessions.length+' 筆影音紀錄（重複紀錄不再計算）。');
+ }catch(e){progressMessage(e.message||'載入失敗，原有進度未刪除。')}
+}
+const landingWithCloud=renderLanding;
+renderLanding=function(){landingWithCloud();const home=document.querySelector('#screen .homeV2');if(home&&chosenPlayer&&preComplete())home.querySelector('.homeCards')?.after(progressPanel())};
+const reportWithCloud=renderReport;
+renderReport=function(id=user){reportWithCloud(id);const root=document.querySelector('#screen .report');if(root&&chosenPlayer&&id===user)root.querySelector('.noprint')?.after(progressPanel())};
 
 preEntry();
 try{const saved=sessionStorage.getItem(KEY+'_code');if(configured&&/^[A-F0-9]{12}$/.test(saved))loginCloud(saved)}catch(e){}
