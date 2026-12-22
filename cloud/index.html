@@ -155,7 +155,7 @@ async function downloadReportPdf(id){
   const plain=s=>String(s||'').replace(/[\u{1F300}-\u{1FAFF}\uFE0F]/gu,'').replace(/\s+/g,' ').trim();
   function lines(t,size,bold=false,width=W-2*M){font(size,bold);let a=[],line='';for(const c of Array.from(plain(t))){if(ctx.measureText(line+c).width>width&&line){a.push(line);line=c}else line+=c}if(line)a.push(line);return a}
   function paragraph(t,size=28,bold=false,indent=0){const list=lines(t,size,bold,W-2*M-indent);if(!list.length)return;for(const line of list){if(y+size*1.48>B)next();font(size,bold);ctx.fillStyle=bold?'#176b53':'#20334a';ctx.fillText(line,M+indent,y+size);y+=size*1.48;}y+=10;}
-  function heading(t){if(y+116>B)next();y+=15;ctx.fillStyle='#d5e8e1';ctx.fillRect(M,y,W-2*M,3);y+=15;paragraph(t,34,true);}
+  function heading(t){if(y+190>B)next();y+=15;ctx.fillStyle='#d5e8e1';ctx.fillRect(M,y,W-2*M,3);y+=15;paragraph(t,34,true);}
   function table(el){const rows=[...el.querySelectorAll('tr')];if(!rows.length)return;const head=[...rows[0].querySelectorAll('th,td')].map(c=>plain(c.innerText));for(const row of rows.slice(1)){const cells=[...row.querySelectorAll('td,th')].map(c=>plain(c.innerText));paragraph(cells.map((value,i)=>(head[i]?head[i]+'：':'')+value).join('　｜　'),26,false,15);}}
   function walk(el){if(el.matches('.noprint,button,script,style'))return;if(el.matches('h1')){paragraph(el.innerText,43,true);return}if(el.matches('h2,h3')){heading(el.innerText);return}if(el.matches('table')){table(el);return}if(el.matches('.metrics')){for(const m of el.querySelectorAll('.metric'))paragraph((m.querySelector('span')?.innerText||'')+'：'+(m.querySelector('strong')?.innerText||''),28,false,12);return}if(el.matches('p,.note,li')){paragraph((el.tagName==='LI'?'• ':'')+el.innerText,el.matches('.small,.note')?25:28,false,el.tagName==='LI'?15:0);return}for(const child of el.children)walk(child);}
   next();paragraph('產生日期：'+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium'}).format(new Date()),24);walk(root);pages.push(canvas.toDataURL('image/jpeg',.90));
@@ -499,6 +499,21 @@ changeStudent=function(){leaveCloud()};
 function updateQuizProgressV5(){const f=document.querySelector('#assessmentForm'),p=document.querySelector('#quizProgress');if(f&&p){let n=f.querySelectorAll('input[type=radio]:checked').length;p.textContent='已回答 '+n+' / '+(KNOW[currentAssessment].length+HBM_V2.length)+' 題';}}
 function syncPlayerAuto(){let b=document.querySelector('#playerAuto');if(b){b.classList.toggle('on',ytAutoOn);b.setAttribute('aria-checked',String(ytAutoOn));b.title='自己接著播：'+(ytAutoOn?'開啟':'關閉');b.firstElementChild.textContent=ytAutoOn?'▶':'Ⅱ';let label=document.querySelector('#autoState');if(label)label.textContent=ytAutoOn?'自己播：開':'自己播：關';}}
 function commentClick(id){startScenario(id);scenarioChoice(0);}
+
+
+const accountReportRenderer=renderReport;
+renderReport=function(id=user){
+ accountReportRenderer(id);
+ const root=document.querySelector('#screen .report');if(!root)return;
+ const boxes=[...root.querySelectorAll('.sectionBox')];
+ const quizBox=boxes.find(box=>box.querySelector('h2')?.textContent.includes('前後測'));
+ if(quizBox){
+   const m=quizBox.querySelector('.metrics');
+   if(m)m.innerHTML='<div class="metric"><strong>'+(cloudState.pre?'已完成':'尚未完成')+'</strong><span>課前小測驗</span></div><div class="metric"><strong>'+(cloudState.post?'已完成':'尚未完成')+'</strong><span>課後小測驗</span></div><div class="metric"><strong>教師端</strong><span>正式版分數與答案</span></div>';
+ }
+ const beliefBox=boxes.find(box=>box.querySelector('h2')?.textContent.includes('HBM 六構面信念卡'));
+ if(beliefBox){const h=beliefBox.querySelector('h2');beliefBox.replaceChildren(h);const p=document.createElement('p');p.textContent='課前：'+(cloudState.pre?'已完成':'尚未完成')+'｜課後：'+(cloudState.post?'已完成':'尚未完成')+'。信念題的正式版逐題答案由教師端查看，本報告不回傳個別分數。';beliefBox.append(p);const note=document.createElement('p');note.className='small';note.textContent='HBM 六構面為初步信念檢核；H4 行動障礙較高代表感受到較多困難，不應直接將六題加總判定風險。';beliefBox.append(note)}
+};
 
 preEntry();
 try{const saved=sessionStorage.getItem(KEY+'_code');if(configured&&/^[A-F0-9]{12}$/.test(saved))loginCloud(saved)}catch(e){}
